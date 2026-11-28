@@ -1,5 +1,7 @@
 # Base Rate
 
+**Live: https://baserate.christian-nyegaard.workers.dev**
+
 **What a positive result really means** — shown as a crowd of people instead of a percentage.
 
 A test that is "90% accurate" can be wrong nine times out of ten. The reason is never in the test; it is in how rare the thing was to begin with. This site makes that visible for medical screening, AI-writing detectors and security screening, and lets you put in your own numbers.
