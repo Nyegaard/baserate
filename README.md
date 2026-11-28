@@ -29,9 +29,11 @@ This is an educational tool, not medical advice.
 It is plain HTML, CSS and one JavaScript module. Serve the folder with anything:
 
 ```sh
-python -m http.server 8000
+python -m http.server 8000 --directory public
 ```
 
 ## Licence
 
 MIT. Corrections to the numbers, better sources and translations are very welcome.
+
+Deploy (Cloudflare Workers static assets): `npx wrangler deploy`.
