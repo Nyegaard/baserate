@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base Rate — what a positive result really means</title>
+<meta name="description" content="A test comes back positive. How worried should you be? See the answer as a crowd of people instead of a percentage — for medical tests, AI-writing detectors and security screening.">
+<meta property="og:title" content="Base Rate — what a positive result really means">
+<meta property="og:description" content="A test that is 90% accurate can be wrong nine times out of ten. See why, with people instead of percentages.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6f1e7'/%3E%3Ccircle cx='10' cy='10' r='4' fill='%23d55e00'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%230072b2'/%3E%3Ccircle cx='10' cy='22' r='4' fill='%230072b2'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%230072b2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="./" aria-label="Base Rate home"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Base Rate</a>
+  <nav><a href="#why">Why this happens</a><a href="#sources">Sources</a><a href="https://github.com/Nyegaard/baserate">Code</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>The test came back positive.<br><em>How worried should you be?</em></h1>
+    <p class="lede">Usually far less than the test's "accuracy" suggests — and the reason is not in the test. It is in how common the thing was to begin with. Percentages hide that. People don't.</p>
+  </section>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-h">
+    <p class="kicker" id="quiz-h">Try the question 160 doctors were asked</p>
+    <p class="problem">1% of women being screened have breast cancer. If a woman has it, the mammogram is positive 90% of the time. If she doesn't, it is still positive 9% of the time. <strong>A woman tests positive. What are the chances she has breast cancer?</strong></p>
+    <div class="answers" role="group" aria-label="Your guess">
+      <button data-a="90">About 90%</button>
+      <button data-a="81">About 81%</button>
+      <button data-a="10">About 10%</button>
+      <button data-a="1">About 1%</button>
+    </div>
+    <p class="verdict" id="verdict" hidden></p>
+  </section>
+
+  <section class="tool" id="tool" aria-label="Calculator">
+    <div class="presets" id="presets" role="tablist" aria-label="Scenarios"></div>
+    <p class="scenario-note" id="scenario-note"></p>
+
+    <div class="grid">
+      <div class="controls">
+        <div class="control">
+          <label for="p-range"><span class="q" id="q-base">How common is it among the people being tested?</span><span class="term">base rate / prevalence</span></label>
+          <div class="row"><input type="range" id="p-range" min="0" max="1000" step="1"><span class="num"><input type="number" id="p-num" inputmode="decimal" min="0.001" max="90" step="any" aria-label="Base rate in percent"><b>%</b></span></div>
+          <p class="hint" id="p-hint"></p>
+        </div>
+        <div class="control">
+          <label for="s-range"><span class="q" id="q-sens">When it is really there, how often does the test catch it?</span><span class="term">sensitivity</span></label>
+          <div class="row"><input type="range" id="s-range" min="1" max="100" step="0.1"><span class="num"><input type="number" id="s-num" inputmode="decimal" min="1" max="100" step="any" aria-label="Sensitivity in percent"><b>%</b></span></div>
+        </div>
+        <div class="control">
+          <label for="f-range"><span class="q" id="q-fpr">When it is not there, how often does the test flag it anyway?</span><span class="term">false-positive rate = 100% − specificity</span></label>
+          <div class="row"><input type="range" id="f-range" min="0" max="1000" step="1"><span class="num"><input type="number" id="f-num" inputmode="decimal" min="0.001" max="70" step="any" aria-label="False-positive rate in percent"><b>%</b></span></div>
+        </div>
+        <div class="share"><button id="copy-link" type="button">Copy link to these numbers</button><span id="copied" role="status"></span></div>
+      </div>
+
+      <div class="result">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-pos" aria-selected="true">If the result is positive</button>
+          <button role="tab" id="tab-neg" aria-selected="false">If it is negative</button>
+        </div>
+        <p class="big"><span id="big-num">9%</span> <span id="big-label">chance it is real</span></p>
+        <p class="story" id="story" aria-live="polite"></p>
+        <div class="crowd-wrap">
+          <canvas id="crowd" role="img" aria-label="Crowd diagram"></canvas>
+        </div>
+        <ul class="legend" id="legend"></ul>
+        <div class="walk">
+          <button id="walk" type="button">▶ Walk me through it</button>
+          <button id="back" type="button" hidden>Back</button>
+          <button id="next" type="button" hidden>Next</button>
+          <span id="step-caption" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="again" id="again">
+      <h2>What if you test again?</h2>
+      <p id="again-text"></p>
+      <p class="fine">This assumes the second test fails for unrelated reasons. Repeating the <em>same</em> test often repeats the same mistake, which is why confirmation is normally done with a different kind of test.</p>
+    </div>
+  </section>
+
+  <section class="prose" id="why">
+    <h2>Why a good test can be mostly wrong</h2>
+    <p>A positive result can come from two groups of people: those who have the condition and were caught, and those who don't have it and were flagged by mistake. When the condition is rare, the second group starts out enormous. Even a small error rate applied to a huge group produces more false alarms than a high detection rate applied to a tiny one.</p>
+    <p>That is the whole effect. It has a name — <strong>base-rate neglect</strong> — because our intuition looks at the test and forgets the crowd. Counting people ("9 of the 98 who test positive") instead of juggling conditional percentages makes the answer visible. Researchers call these <em>natural frequencies</em>, and they have been shown again and again to help both doctors and patients get it right.</p>
+    <h3>Three things to take away</h3>
+    <ul>
+      <li><strong>Ask "out of how many?"</strong> A test's accuracy means nothing until you know how common the thing is among people like you who get tested.</li>
+      <li><strong>Your base rate is not the population's.</strong> Symptoms, age, family history, exposure — anything that makes it more likely you have it — moves the first slider up, and a positive result becomes much more believable. That is why the same test means different things for different people, and why it is worth asking a clinician what <em>your</em> starting odds were.</li>
+      <li><strong>It works both ways.</strong> For rare conditions a negative result is usually very trustworthy even when a positive one is not. Check the "If it is negative" tab.</li>
+    </ul>
+    <h3>This is not only about medicine</h3>
+    <p>The same arithmetic governs anything that screens many to find few: software that flags essays as AI-written, fraud and spam filters, face recognition in a crowd, lie detectors, drug tests. If a detector is pointed at thousands of honest people, even a tiny error rate will accuse some of them — and a detector that performs worse for one group of people will accuse that group more.</p>
+    <p class="caveat"><strong>This page is for understanding, not for diagnosis.</strong> The presets use published or textbook figures to illustrate the idea; real tests vary by brand, lab, timing and who is being tested. If a result worries you, talk to a clinician — and bring the question "what was my chance before the test?"</p>
+  </section>
+
+  <section class="prose" id="sources">
+    <h2>Where the numbers come from</h2>
+    <ul class="sources" id="source-list"></ul>
+    <p class="fine">Anything marked <em>illustrative</em> is an assumption chosen to show the effect, not a measured value. Every number can be changed with the sliders.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Base Rate</strong> is free and open source (MIT). No tracking, no cookies, no accounts; everything runs in your browser. <a href="https://github.com/Nyegaard/baserate">Source on GitHub</a>.</p>
+  <p class="fine">The maths: chance a positive is real = (base rate × sensitivity) ÷ (base rate × sensitivity + (1 − base rate) × false-positive rate).</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
